@@ -444,7 +444,7 @@ function formatDate(date: Date): string {
                       rel={item.external ? 'noopener noreferrer' : undefined}
                       class="now-title-link"
                     >
-                      {item.title} →
+                      {item.title}<span class="nowrap-arrow">&nbsp;→</span>
                     </a>
                   ) : (
                     <h3 class="now-title">{item.title}</h3>
@@ -459,95 +459,6 @@ function formatDate(date: Date): string {
     </div>
   </section>
 </BaseLayout>
-
-<script>
-  // Live clock in Asia/Shanghai (tabular numerals)
-  const clockEl = document.getElementById('liveClock');
-  const clockFormatter = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Asia/Shanghai',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hour12: false
-  });
-
-  function updateClock() {
-    if (clockEl) {
-      clockEl.textContent = clockFormatter.format(new Date());
-    }
-  }
-  updateClock();
-  window.setInterval(updateClock, 1000);
-
-  // Interactive Transit Line Filtering
-  const filterButtons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
-  const rowTriggers = document.querySelectorAll<HTMLButtonElement>('[data-filter-trigger]');
-  const trackRows = document.querySelectorAll<HTMLElement>('[data-track-row]');
-  const projectCards = document.querySelectorAll<HTMLElement>('[data-project-card]');
-  const projectsGrid = document.getElementById('projectsGrid');
-  const filterStatus = document.getElementById('filterStatus');
-  const totalCount = projectCards.length;
-
-  let currentFilter = 'all';
-
-  function applyFilter(next: string) {
-    currentFilter = next;
-    let visibleCount = 0;
-    let visibleGridCount = 0;
-
-    filterButtons.forEach((btn) => {
-      const active = btn.dataset.filter === currentFilter;
-      btn.classList.toggle('is-active', active);
-      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-    });
-
-    trackRows.forEach((row) => {
-      const isMatch = currentFilter === 'all' || row.dataset.trackRow === currentFilter;
-      row.classList.toggle('is-dimmed', !isMatch);
-      row.classList.toggle('is-focused', currentFilter !== 'all' && isMatch);
-    });
-
-    projectCards.forEach((card) => {
-      const match = currentFilter === 'all' || card.dataset.track === currentFilter;
-      card.hidden = !match;
-      if (match) {
-        visibleCount += 1;
-        if (card.classList.contains('project-card')) visibleGridCount += 1;
-      }
-    });
-
-    if (projectsGrid) {
-      projectsGrid.hidden = visibleGridCount === 0;
-      projectsGrid.dataset.cols = visibleGridCount === 2 ? '2' : '3';
-    }
-
-    if (filterStatus) {
-      const lineLabel =
-        currentFilter === 'all'
-          ? '3 LINES'
-          : currentFilter === 'service'
-            ? 'LINE S · LIVE SUBDOMAINS'
-            : currentFilter === 'research'
-              ? 'LINE R · RESEARCH & AI'
-              : 'LINE D · DESKTOP CRAFT';
-      filterStatus.textContent = `SHOWING ${visibleCount} / ${totalCount} PROJECTS · ${lineLabel}`;
-    }
-  }
-
-  filterButtons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const target = btn.dataset.filter ?? 'all';
-      applyFilter(target);
-    });
-  });
-
-  rowTriggers.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const target = btn.dataset.filterTrigger ?? 'all';
-      applyFilter(currentFilter === target ? 'all' : target);
-    });
-  });
-</script>
 
 <style>
   /* ================= HERO ================= */
@@ -1441,6 +1352,10 @@ function formatDate(date: Date): string {
     text-decoration: underline;
   }
 
+  .nowrap-arrow {
+    white-space: nowrap;
+  }
+
   .now-detail {
     margin: 0.35rem 0 0;
     font-size: 0.86rem;
@@ -1479,21 +1394,36 @@ function formatDate(date: Date): string {
   }
 
   @media (max-width: 720px) {
-    .instrument-bar {
-      grid-template-columns: 1fr;
+    .line-pill {
+      min-height: 38px;
     }
-    .instrument-cell {
-      padding-left: 0;
-      border-left: 0;
-      border-top: 1px solid var(--hairline-light);
-      padding-top: 0.85rem;
-    }
-    .instrument-cell:first-child {
-      border-top: 0;
-      padding-top: 0;
+    .transit-rail-wrap {
+      padding-block: 0.15rem;
     }
     .transit-rail {
-      display: none;
+      display: block;
+      left: 6px;
+      right: auto;
+      top: 8px;
+      bottom: 10px;
+      width: 2px;
+      height: auto;
+    }
+    .transit-stops {
+      flex-direction: column;
+      gap: 0.95rem;
+      padding-left: 1.4rem;
+    }
+    .station-node {
+      position: relative;
+      min-width: 0;
+      gap: 0.14rem;
+    }
+    .station-ring {
+      position: absolute;
+      left: -1.4rem;
+      top: 0.2rem;
+      margin-bottom: 0;
     }
     .projects-grid,
     .projects-grid[data-cols='2'] {
@@ -1509,6 +1439,34 @@ function formatDate(date: Date): string {
     .now-row {
       grid-template-columns: 1fr;
       gap: 0.3rem;
+    }
+  }
+
+  @media (max-width: 680px) {
+    .hero-stage {
+      min-height: auto;
+    }
+    .hero-body {
+      padding-block: 2rem 2.25rem;
+    }
+    .instrument-bar {
+      grid-template-columns: 1.18fr 0.82fr;
+      gap: 1rem 0.9rem;
+    }
+    .instrument-cell {
+      min-width: 0;
+      border-left: 0;
+      padding-inline: 0;
+      border-top: 0;
+      padding-top: 0;
+    }
+    .instrument-cell:nth-child(n + 3) {
+      border-top: 1px solid var(--hairline-light);
+      padding-top: 0.8rem;
+    }
+    .instrument-value {
+      font-size: 0.84rem;
+      overflow-wrap: anywhere;
     }
   }
 </style>

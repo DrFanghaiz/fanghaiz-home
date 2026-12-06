@@ -27,6 +27,7 @@ const {
     <meta property="og:type" content="website" />
     <meta property="og:url" content={`https://${SITE.domain}/`} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script src="/scripts/site.js" defer></script>
   </head>
   <body>
     {showNav && (
@@ -124,7 +125,7 @@ const {
 
         <div class="footer-bottom tabular">
           <span>© 2026 {SITE.domain} · {SITE.author}</span>
-          <span>Static Astro · Cloudflare Pages · DNSSEC &amp; HSTS Verified</span>
+          <span>Static Astro · Cloudflare Pages · DNSSEC &amp; HSTS</span>
         </div>
       </div>
     </footer>

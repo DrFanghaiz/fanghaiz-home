@@ -69,35 +69,6 @@ function formatDate(date: Date): string {
   </main>
 </BaseLayout>
 
-<script>
-  const catButtons = document.querySelectorAll<HTMLButtonElement>('[data-cat-filter]');
-  const postRows = document.querySelectorAll<HTMLElement>('[data-post-row]');
-  const countEl = document.getElementById('archiveCount');
-
-  catButtons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const target = btn.dataset.catFilter ?? 'all';
-      let visible = 0;
-
-      catButtons.forEach((b) => {
-        const active = b.dataset.catFilter === target;
-        b.classList.toggle('is-active', active);
-        b.setAttribute('aria-pressed', active ? 'true' : 'false');
-      });
-
-      postRows.forEach((row) => {
-        const match = target === 'all' || row.dataset.category === target;
-        row.hidden = !match;
-        if (match) visible += 1;
-      });
-
-      if (countEl) {
-        countEl.textContent = `${visible} ENTRIES · ${target === 'all' ? 'ARCHIVE' : target}`;
-      }
-    });
-  });
-</script>
-
 <style>
   .archive-page {
     padding-block: clamp(3rem, 6vw, 5rem) clamp(4.5rem, 8vw, 6.5rem);

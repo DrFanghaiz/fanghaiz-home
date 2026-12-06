@@ -244,6 +244,7 @@ svg {
   font-size: 1rem;
   font-weight: 700;
   letter-spacing: -0.02em;
+  white-space: nowrap;
 }
 
 .brand-mark {
@@ -268,6 +269,7 @@ svg {
   font-size: 0.875rem;
   font-weight: 600;
   text-decoration: none;
+  white-space: nowrap;
   opacity: 0.84;
   transition: opacity 160ms ease, color 160ms ease;
 }
@@ -451,6 +453,8 @@ svg {
   border-radius: 5px;
   background: var(--surface-subtle);
   color: var(--ink);
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .prose pre {
@@ -469,14 +473,17 @@ svg {
 }
 
 .prose table {
+  display: block;
   width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   margin: 1.65rem 0;
   border-collapse: collapse;
   font-size: 0.88rem;
   line-height: 1.55;
   border: 1px solid var(--hairline-light);
   border-radius: var(--radius-panel);
-  overflow: hidden;
   font-variant-numeric: tabular-nums;
 }
 
@@ -486,6 +493,7 @@ svg {
 
 .prose th,
 .prose td {
+  min-width: 112px;
   padding: 0.72rem 0.9rem;
   text-align: left;
   border-bottom: 1px solid var(--hairline-light);
@@ -500,6 +508,8 @@ svg {
 
 .prose td {
   color: var(--ink-secondary);
+  white-space: normal;
+  word-break: break-word;
 }
 
 .prose tbody tr:last-child td {
@@ -527,15 +537,49 @@ svg {
   }
 }
 
-@media (max-width: 560px) {
-  .footer-grid {
-    grid-template-columns: 1fr;
+@media (max-width: 680px) {
+  .site-nav {
+    padding-block: 1rem 0.85rem;
+  }
+  .site-nav-inner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.7rem;
+  }
+  .site-nav nav {
+    border-top: 1px solid var(--hairline-light);
+    padding-top: 0.65rem;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
   }
   .nav-links {
+    flex-wrap: nowrap;
+    justify-content: space-between;
     gap: 0.9rem;
   }
   .nav-links a {
     font-size: 0.82rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .prose .katex-display {
+    padding: 0.8rem 0.65rem;
+  }
+  .prose .katex-display .katex {
+    font-size: 0.86em;
+  }
+  .footer-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
+    line-height: 1.5;
+  }
+}
+
+@media (max-width: 560px) {
+  .footer-grid {
+    grid-template-columns: 1fr;
   }
 }
 
