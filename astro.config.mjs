@@ -6,6 +6,7 @@ export default defineConfig({
   site: 'https://fanghaiz.top',
   output: 'static',
   build: {
+    format: 'file',
     assets: '_astro'
   },
   markdown: {
