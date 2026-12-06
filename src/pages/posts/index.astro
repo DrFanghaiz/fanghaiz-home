@@ -1,0 +1,236 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../data/site';
+
+const posts = (await getCollection('posts', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+const categoryCounts = new Map<string, number>();
+for (const p of posts) {
+  categoryCounts.set(p.data.category, (categoryCounts.get(p.data.category) ?? 0) + 1);
+}
+const categories = Array.from(categoryCounts.entries());
+
+function formatDate(date: Date): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+---
+
+<BaseLayout title={`文章归档 · ${SITE.domain}`} description={`来自 ${SITE.domain} 的技术实录、桌面工程与研究笔记。`}>
+  <main class="band-paper archive-page">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-head-main">
+          <h1 class="section-title">全部文章</h1>
+          <span class="section-meta tabular" id="archiveCount">{posts.length} ENTRIES · ARCHIVE</span>
+        </div>
+        <a href="/" class="pill-action">
+          <span>← 返回首页</span>
+        </a>
+      </div>
+
+      <!-- Category Filter Pills -->
+      <div class="cat-filters" role="tablist" aria-label="按分类筛选文章">
+        <button type="button" class="cat-pill is-active" data-cat-filter="all" aria-pressed="true">
+          <span>全部</span>
+          <span class="cat-count tabular">{posts.length}</span>
+        </button>
+        {categories.map(([cat, count]) => (
+          <button type="button" class="cat-pill" data-cat-filter={cat} aria-pressed="false">
+            <span>{cat}</span>
+            <span class="cat-count tabular">{count}</span>
+          </button>
+        ))}
+      </div>
+
+      <div class="archive-list">
+        {posts.map((post) => (
+          <a href={`/posts/${post.id}`} class="archive-row" data-post-row data-category={post.data.category}>
+            <time class="archive-date tabular" datetime={formatDate(post.data.date)}>
+              {formatDate(post.data.date)}
+            </time>
+            <div class="archive-body">
+              <h2 class="archive-title">{post.data.title}</h2>
+              <p class="archive-summary">{post.data.summary}</p>
+            </div>
+            <div class="archive-meta tabular">
+              <span class="archive-cat">{post.data.category}</span>
+              <span>{post.data.readingTime}</span>
+              <span class="archive-arrow" aria-hidden="true">→</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </main>
+</BaseLayout>
+
+<script>
+  const catButtons = document.querySelectorAll<HTMLButtonElement>('[data-cat-filter]');
+  const postRows = document.querySelectorAll<HTMLElement>('[data-post-row]');
+  const countEl = document.getElementById('archiveCount');
+
+  catButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.catFilter ?? 'all';
+      let visible = 0;
+
+      catButtons.forEach((b) => {
+        const active = b.dataset.catFilter === target;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+
+      postRows.forEach((row) => {
+        const match = target === 'all' || row.dataset.category === target;
+        row.hidden = !match;
+        if (match) visible += 1;
+      });
+
+      if (countEl) {
+        countEl.textContent = `${visible} ENTRIES · ${target === 'all' ? 'ARCHIVE' : target}`;
+      }
+    });
+  });
+</script>
+
+<style>
+  .archive-page {
+    padding-block: clamp(3rem, 6vw, 5rem) clamp(4.5rem, 8vw, 6.5rem);
+    min-height: 70vh;
+  }
+
+  .cat-filters {
+    margin-top: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    flex-wrap: wrap;
+  }
+
+  .cat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.42rem 0.9rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--hairline-light-strong);
+    background: var(--surface);
+    color: var(--ink-secondary);
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+  }
+
+  .cat-pill:hover {
+    border-color: var(--ochre);
+    color: var(--ochre);
+  }
+
+  .cat-pill.is-active {
+    background: var(--slate-dark);
+    border-color: var(--slate-dark);
+    color: var(--ink-on-dark);
+  }
+
+  .cat-count {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    opacity: 0.72;
+  }
+
+  .archive-list {
+    margin-top: 1.5rem;
+    background: var(--surface);
+    border: 1px solid var(--hairline-light);
+    border-radius: var(--radius-card);
+    overflow: hidden;
+    box-shadow: 0 12px 32px rgba(22, 27, 32, 0.04);
+  }
+
+  .archive-row {
+    display: grid;
+    grid-template-columns: 118px minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 0.75rem 1.75rem;
+    padding: 1.55rem clamp(1.25rem, 3vw, 2rem);
+    border-bottom: 1px solid var(--hairline-light);
+    text-decoration: none;
+    transition: background-color 160ms ease;
+  }
+
+  .archive-row[hidden] {
+    display: none;
+  }
+
+  .archive-row:last-child {
+    border-bottom: 0;
+  }
+
+  .archive-row:hover {
+    background: var(--paper);
+  }
+
+  .archive-date {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+  }
+
+  .archive-title {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 1.18rem;
+    font-weight: 700;
+    line-height: 1.38;
+    color: var(--ink);
+    transition: color 160ms ease;
+  }
+
+  .archive-row:hover .archive-title {
+    color: var(--ochre);
+  }
+
+  .archive-summary {
+    margin: 0.45rem 0 0;
+    max-width: 62ch;
+    font-size: 0.88rem;
+    color: var(--ink-muted);
+  }
+
+  .archive-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  .archive-cat {
+    padding: 0.22rem 0.6rem;
+    border-radius: var(--radius-pill);
+    background: var(--surface-subtle);
+    color: var(--ink-secondary);
+    font-family: var(--font-sans);
+    font-size: 0.74rem;
+    font-weight: 600;
+  }
+
+  .archive-arrow {
+    color: var(--ochre);
+  }
+
+  @media (max-width: 720px) {
+    .archive-row {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
